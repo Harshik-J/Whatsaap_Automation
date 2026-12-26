@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Hind Motor Store reminder check
+
+[Timer]
+OnCalendar=*-*-* 10:00:00 Asia/Kolkata
+Persistent=true
+
+[Install]
+WantedBy=timers.target

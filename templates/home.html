@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<div class="heading"><h1>Battery reminders</h1><nav><a class="secondary" href="{{ url_for('bulk') }}">Import CSV</a><a class="button" href="{{ url_for('edit') }}">Add purchase</a></nav></div>
+<p><strong>{{ counts[0] }} ready to send · {{ counts[1] }} need review</strong></p>
+<p>Configured sender · {{ mode }}{% if stale %} · No recent completed {{ mode|lower }} run. Check the timer and its service log.{% endif %}</p>
+{% if not recent_backup %}<p role="status">No daily backup found for today or yesterday. Check the backup timer.</p>{% endif %}
+{% for run in runs %}<p class="run">Last {{ run.mode|lower }} · {{ run.stamp }} · {{ run.summary }}</p>{% endfor %}
+{% if not runs|selectattr('mode','equalto','Live')|list %}<p class="run">No live run recorded yet.</p>{% endif %}
+<form class="search" method="get"><input aria-label="Search by name or mobile" name="q" value="{{ q }}" placeholder="Search name, mobile or purchase ID"><button class="secondary">Search</button>{% if q %}<a href="/">Clear</a>{% endif %}</form>
+<section class="card"><div class="scroll"><table><thead><tr><th>Purchase ID</th><th>Customer / contact</th><th>Purchased</th><th>Last reminder</th><th>Next reminder</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.order_id }}</td><td><b>{{ row.name }}</b><small>+{{ row.phone }}</small></td><td>{{ row.purchase }}</td><td>{{ row.last_sent or ("Date unavailable" if row.ever_sent else "Never sent") }}</td><td>{{ row.due }}</td><td>{% if not row.consent %}Consent off{% elif row.state=='failed' %}<strong>{{ "Recipient rejected" if row.retryable else "Outcome unknown" }}</strong><small>{{ row.detail }}</small>{% elif row.state=='reserved' %}Submission in progress<small>An interrupted submission is held for review on the next live run.</small>{% elif row.due<=today %}Due{% elif row.ever_sent %}Scheduled · previously sent{% else %}Scheduled{% endif %}</td><td><a href="{{ url_for('edit',cid=row.id) }}">Edit purchase</a>{% if row.state=='failed' and row.retryable and row.consent %}<form method="post" action="{{ url_for('retry',cid=row.id) }}">{{ csrf() }}{{ versions(row) }}<input type="hidden" name="due" value="{{ row.due }}"><button class="plain">Queue retry</button></form>{% endif %}{% if row.state=='failed' %}<form method="post" action="{{ url_for('skip',cid=row.id) }}">{{ csrf() }}{{ versions(row) }}<input type="hidden" name="due" value="{{ row.due }}"><button class="plain">Skip failed cycle</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7">{{ 'No matching customers.' if q else 'Your customer list is empty. Add a purchase or import a CSV to get started.' }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% if previous or following or cursor %}<nav aria-label="Purchase list pages">
+{% if previous %}<a href="{{ url_for('home',q=q,cursor=previous,direction='back') }}">Previous</a>{% endif %}
+{% if following %}<a href="{{ url_for('home',q=q,cursor=following) }}">Next</a>{% endif %}
+{% if cursor %}<a href="{{ url_for('home',q=q) }}">First page</a>{% endif %}
+</nav>{% endif %}
+{% endblock %}

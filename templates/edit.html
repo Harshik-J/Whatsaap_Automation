@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<a href="/">← Purchases</a><h1>{{ 'Edit purchase' if old else 'Add purchase' }}</h1><section class="card narrow">
+<p>Only enter batteries that need distilled water. Exclude maintenance-free batteries.</p>
+<form method="post">{{ csrf() }}
+{% if old %}<p>Purchase ID · <b>{{ old.order_id }}</b></p>{{ versions(old) }}{% else %}<label>Purchase ID<input name="order_id" required maxlength="64" value="{{ request.form.get('order_id','') }}" placeholder="Receipt or battery ID"></label><small>Use a stable ID for each battery. For two batteries on one receipt, use separate line IDs such as A123-1 and A123-2.</small>{% endif %}
+<label>Customer name<input name="name" maxlength="100" required value="{{ request.form.get('name',old.name if old else '') }}"></label>
+<label>WhatsApp mobile number<input type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit Indian mobile" name="phone" required value="{{ request.form.get('phone',old.phone[2:] if old else '') }}"></label>
+<label>Purchase date<input type="date" name="purchase_date" max="{{ today }}" required value="{{ request.form.get('purchase_date',old.purchase if old else today) }}"></label>
+<label class="check"><input type="checkbox" name="consent" value="yes" {% if request.form.get('consent') or (request.method=='GET' and old and old.consent) %}checked{% endif %}>Permission for this mobile number. Clearing this turns off reminders for all its purchases. Adding a purchase cannot reverse a previous opt-out.</label>
+{% if old %}<label class="check"><input type="checkbox" name="fresh" value="yes">I obtained fresh permission to enable reminders for this number.</label>{% endif %}
+<button>Save purchase</button></form></section>
+{% if old %}<details class="card narrow"><summary>Archive purchase</summary><form method="post" action="{{ url_for('delete',cid=old.id) }}">{{ csrf() }}{{ versions(old) }}<label class="check"><input required type="checkbox" name="confirm" value="yes">Remove this purchase from the active list and keep its ID reserved.</label><button class="danger">Archive purchase</button></form></details>{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Run Hind Motor Store battery reminders
+
+StartLimitIntervalSec=20min
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projects/Whatsapp_Automation
+ExecStart=%h/Projects/Whatsapp_Automation/.venv/bin/python shop.py daily
+UMask=0077
+RestartForceExitStatus=75
+RestartSec=2min

@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily verified shop database backup
+
+[Timer]
+OnCalendar=*-*-* 09:55:00 Asia/Kolkata
+Persistent=true
+
+[Install]
+WantedBy=timers.target

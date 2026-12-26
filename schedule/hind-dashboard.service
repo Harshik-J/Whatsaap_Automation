@@ -1,0 +1,12 @@
+[Unit]
+Description=Hind Motor Store local reminder dashboard
+
+[Service]
+WorkingDirectory=%h/Projects/Whatsapp_Automation
+ExecStart=%h/Projects/Whatsapp_Automation/.venv/bin/python shop.py dashboard
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target
